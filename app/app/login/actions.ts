@@ -7,14 +7,17 @@ import { createClient } from "@/lib/supabase/server";
 function leerCredenciales(formData: FormData) {
   if (!getSupabaseConfig()) redirect("/login");
 
-  const email = formData.get("email");
+  const valorCorreo = formData.get("email");
+  const email = typeof valorCorreo === "string" ? valorCorreo.trim() : "";
   const password = formData.get("password");
 
-  if (typeof email !== "string" || !email.trim() || typeof password !== "string" || !password) {
-    redirect("/login?estado=campos");
+  if (typeof password !== "string" || !password) {
+    redirect(email ? "/login?estado=falta-clave" : "/login?estado=campos");
   }
+  if (!email) redirect("/login?estado=falta-correo");
+  if (!/^[^\s@]+@[^\s@]+$/.test(email)) redirect("/login?estado=formato-correo");
 
-  return { email: email.trim(), password };
+  return { email, password };
 }
 
 export async function ingresar(formData: FormData) {
